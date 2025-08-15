@@ -2,8 +2,11 @@ package starterProject.starter.Dto.Response.User;
 
 import lombok.Getter;
 import lombok.Setter;
+import starterProject.starter.Enums.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
+
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -14,23 +17,24 @@ public class UserResponse{
     private String title;
     private String firstName;
     private String fatherName;
-    private String grandFatherName;
-    private String Gender;
+//    private String grandFatherName;
+    private Gender Gender;
+    private Instant createdAt;
 
     private String mobilePhone;
     private Status userStatus;
     private UserType userType;
-    private String providerUuid;
-    private String payerUuid;
+//    private String providerUuid;
     private String profilePicture;
 
-    private boolean emailVerificationStatus;
-    private boolean phoneVerificationStatus;
+//    private boolean emailVerificationStatus;
+//    private boolean phoneVerificationStatus;
     private boolean isDeleted;
     private String roleUuid;
     private String roleName;
+    private String providerName;
     private long totalPages;
-    private String PharmacyUuid;
+//    private String PharmacyUuid;
 //    private String stockLocationName;
 
     long totalElements;

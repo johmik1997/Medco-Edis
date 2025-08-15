@@ -8,11 +8,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 import starterProject.starter.ServiceImpl.UserServiceImpl.UserDetailsImpl;
 
 import java.security.Key;
 import java.util.Date;
+import java.util.List;
 
 @Component
 public class JwtUtils {
@@ -27,9 +29,15 @@ public class JwtUtils {
     public String generateJwtToken(Authentication authentication) {
 
         starterProject.starter.ServiceImpl.UserServiceImpl.UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-
+        List<String> authorities = userPrincipal.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
         return Jwts.builder()
                 .setSubject((userPrincipal.getUsername()))
+                .claim("authorities", authorities) // 👈 embed privileges here
+                .claim("userUuid", userPrincipal.getUserUuid())
+                .claim("roleName", userPrincipal.getRoleName())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
                 .signWith(key(), SignatureAlgorithm.HS256)
@@ -38,6 +46,9 @@ public class JwtUtils {
 
     private Key key() {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+    }
+    public Claims getAllClaimsFromJwtToken(String token) {
+        return Jwts.parserBuilder().setSigningKey(key()).build().parseClaimsJws(token).getBody();
     }
 
     public String getUserNameFromJwtToken(String token) {

@@ -15,6 +15,7 @@ public class PrivilegeController {
     private final PrivilegeService privilegeService;
 
     public PrivilegeController(PrivilegeService privilegeService) {
+
         this.privilegeService = privilegeService;
     }
 

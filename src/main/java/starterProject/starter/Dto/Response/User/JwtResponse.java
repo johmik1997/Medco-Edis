@@ -29,10 +29,11 @@ public class JwtResponse {
 //    private String institutionUuid;
 //    private String stockLocationName;
     private List<String> privileges;
+    private String providerName;
 
     public JwtResponse(String accessToken, String userUuid, String email, String roleUuid, String roleName, String title, String firstName, String fatherName,
                        String grandFatherName, Gender gender, String mobilePhone, Status userStatus, UserType userType,
-                       String profilePicture, List<String> privileges) {
+                       String profilePicture, List<String> privileges,String providerName) {
         this.token = accessToken;
         this.userUuid = userUuid;
         this.email = email;
@@ -47,10 +48,8 @@ public class JwtResponse {
         this.userStatus=userStatus;
         this.userType=userType;
         this.profilePicture=profilePicture;
-//        this.institutionUuid = institutionUuid;
-//        this.stockLocationName = stockLocationName;
-
         this.privileges = privileges;
+        this.providerName = providerName;
 
     }
 }

@@ -98,7 +98,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
 
     private PrivilegeResponse mapToPrivilegeResponse(Privilege privilege){
         var response = new PrivilegeResponse();
-
+        BeanUtils.copyProperties(privilege,response);
         return  response;
     }
 }

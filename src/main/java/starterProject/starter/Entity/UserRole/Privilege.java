@@ -48,6 +48,7 @@ public class Privilege extends DateAudit {
     private List<Role> roles= new ArrayList<>();
 
     public Privilege(String createPrivilege, String s, String privilege) {
+
         super();
     }
 }

@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import starterProject.starter.Config.Auditing.Audits.UserDateAudit;
 import starterProject.starter.Entity.UserRole.Role;
+import starterProject.starter.Entity.provider.ProviderEntity;
 import starterProject.starter.Enums.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
@@ -69,6 +70,12 @@ public class UserEntity extends UserDateAudit {
 
 //    private String providerUuid;
 //    private String PharmacyUuid;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provider_id", referencedColumnName = "id")
+    private ProviderEntity provider;
+
+
     private String passwordResetCode;
     private String emailVerificationToken;
     private String profilePicture;

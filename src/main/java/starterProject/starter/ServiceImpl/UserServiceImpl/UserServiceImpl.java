@@ -22,8 +22,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import starterProject.starter.Dto.Request.Password.ChangePasswordRequest;
+import starterProject.starter.Dto.Request.Password.ForgotPassword;
 import starterProject.starter.Dto.Request.Password.ResetPasswordRequest;
 import starterProject.starter.Dto.Request.User.AuthRequest;
+import starterProject.starter.Dto.Request.User.EditProfileRequest;
 import starterProject.starter.Dto.Request.User.SignUpRequest;
 import starterProject.starter.Dto.Request.User.UserRequest;
 import starterProject.starter.Dto.Response.MessageResponse;
@@ -31,9 +33,14 @@ import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
 import starterProject.starter.Dto.Response.ProfilePcrure.ProfileResponse;
 import starterProject.starter.Dto.Response.User.JwtResponse;
 import starterProject.starter.Dto.Response.User.UserResponse;
+import starterProject.starter.Entity.Question.QuestionEntity;
 import starterProject.starter.Entity.User.UserEntity;
 import starterProject.starter.Entity.UserRole.Role;
+import starterProject.starter.Entity.provider.ProviderEntity;
+import starterProject.starter.Enums.Question.QuestionStatus;
 import starterProject.starter.Enums.User.Status;
+import starterProject.starter.Repository.ProviderRepository;
+import starterProject.starter.Repository.QuestionRepository;
 import starterProject.starter.Repository.Role.RoleRepository;
 import starterProject.starter.Repository.UserRepository;
 import starterProject.starter.Service.User.UserService;
@@ -57,6 +64,8 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final UserRepository authRepository;
     private final RoleRepository roleRepository;
+    private final ProviderRepository providerRepository;
+    private final QuestionRepository questionRepository;
     private final JavaMailSender javaMailSender;
     private final TemplateEngine templateEngine;
     private final PasswordEncoder passwordEncoder;
@@ -68,17 +77,28 @@ public class UserServiceImpl implements UserService {
     @Value("${mail.custom.sender.name}")
     private String customSenderName;
 
-    public UserServiceImpl(AuthenticationManager authenticationManager, UserRepository authRepository, RoleRepository roleRepository, JavaMailSender javaMailSender, TemplateEngine templateEngine, PasswordEncoder passwordEncoder,  PasswordEncoder encoder, JwtUtils jwtUtils) {
+    public UserServiceImpl(AuthenticationManager authenticationManager, UserRepository authRepository, RoleRepository roleRepository,QuestionRepository questionRepository, JavaMailSender javaMailSender, TemplateEngine templateEngine, PasswordEncoder passwordEncoder,  PasswordEncoder encoder, JwtUtils jwtUtils,ProviderRepository providerRepository) {
         this.authenticationManager = authenticationManager;
         this.authRepository = authRepository;
         this.roleRepository = roleRepository;
+        this.providerRepository=providerRepository;
+        this.questionRepository=questionRepository;
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
         this.passwordEncoder = passwordEncoder;
         this.encoder = encoder;
         this.jwtUtils = jwtUtils;
     }
+    @Override
+    public ResponseEntity<?>forgotPassword(ForgotPassword forgotPassword){
 
+        if(!authRepository.existsByEmail(forgotPassword.getEmail())){
+            throw  new EmailAlreadyExists( "the user email is not found");
+        }
+        else {
+            return ResponseEntity.ok("Email found");
+        }
+    }
     @Override
     public ResponseEntity<?> AuthenticateUser(AuthRequest authRequest) {
 
@@ -101,9 +121,34 @@ public class UserServiceImpl implements UserService {
                     userDetails.getTitle(), userDetails.getFirstName(), userDetails.getFatherName(),
                     userDetails.getGrandFatherName(), userDetails.getGender(), userDetails.getMobilePhone(),
                     userDetails.getUserStatus(), userDetails.getUserType(),userDetails.getProfilePicture(),
-                    roles));
+                    roles,user.getProvider().getName()));
     }
 
+    @Override
+    public ResponseEntity<?> createUser(SignUpRequest signUpRequest){
+
+        if (authRepository.existsByEmail(signUpRequest.getEmail())) {
+            throw new EmailAlreadyExists("Email is Already in use");
+        }
+        if (authRepository.existsByMobilePhone(signUpRequest.getMobilePhone())) {
+            throw new InvalidPhoneException("Phone is Already In use");
+        }
+
+        Role role = roleRepository.findByRoleUuid(signUpRequest.getRoleUuid())
+                .orElseThrow(() -> new ResourceNotFoundException("Role not Found!"));
+
+        ProviderEntity provider= providerRepository.findByProviderUuid(
+                signUpRequest.getProviderUuid()).orElseThrow(()->new ResourceNotFoundException("Provider not Found"));
+
+        UserEntity user = new UserEntity();
+        BeanUtils.copyProperties(signUpRequest, user);
+        user.setRole(role);
+        user.setProvider(provider);
+        user.setPassword(encoder.encode(signUpRequest.getPassword()));
+
+        UserEntity savedUser = authRepository.save(user);
+        return ResponseEntity.ok("user created Successfully");
+    }
 
     @Override
     public ResponseEntity<?> Save(SignUpRequest signUpRequest) {
@@ -118,16 +163,21 @@ public class UserServiceImpl implements UserService {
         Role role = roleRepository.findByRoleUuid(signUpRequest.getRoleUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Role not Found!"));
 
+        ProviderEntity provider= providerRepository.findByProviderUuid(
+                signUpRequest.getProviderUuid()).orElseThrow(()->new ResourceNotFoundException("Provider not Found"));
+
         UserEntity user = new UserEntity();
         BeanUtils.copyProperties(signUpRequest, user);
         user.setRole(role);
+        user.setProvider(provider);
 
         user.setPassword(encoder.encode(signUpRequest.getPassword()));
 
         UserEntity savedUser = authRepository.save(user);
 
-        return ResponseEntity.ok("User Registered Successfully. Verify Your Email Please"+savedUser);
+        return ResponseEntity.ok("User Registered Successfully. Verify Your Email Please");
     }
+
 
     @Override
     public ResponseEntity<MessageResponse> updateUser(String userUuid, UserRequest userRequest) {
@@ -183,9 +233,6 @@ public class UserServiceImpl implements UserService {
 //            createPasswordResetTokenForUser(userByEmail.get(), token);
             userByEmail.get().setPasswordResetCode(token);
             authRepository.save(userByEmail.get());
-
-
-
             sendEmailToUser(email,token);
 
         }catch (MessagingException e){
@@ -198,7 +245,7 @@ public class UserServiceImpl implements UserService {
 
     private void sendEmailToUser(String email, String token) throws jakarta.mail.MessagingException, UnsupportedEncodingException {
         Context context = new Context();
-        context.setVariable("resetUrl", token);
+        context.setVariable("resetCode", token);
         context.setVariable("header","Password Reset Request");
 
        UserEntity forEmail = authRepository.findByEmail(email);
@@ -206,7 +253,7 @@ public class UserServiceImpl implements UserService {
 
         context.setVariable("userName",forEmail.getFirstName());
 
-        String content = templateEngine.process("reset-password.html", context);
+        String content = templateEngine.process("reset-password", context);
 
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true); // Set true for multipart message
@@ -252,7 +299,6 @@ public class UserServiceImpl implements UserService {
 
         Page<UserEntity> usersPage = authRepository.findAllActiveUsersWithRoles(pageable);
         System.out.println("total users"+usersPage.getSize());
-
         List<UserResponse> userList = usersPage.stream()
                 .map(this::mapToUserResponse)
                 .toList();
@@ -378,25 +424,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseEntity<?> editProfile(String userUuid, String userName, MultipartFile profilePicture) throws IOException {
+    public ResponseEntity<?> editProfile(String userUuid, MultipartFile profilePicture) throws IOException {
 
         UserEntity user = authRepository.findByUserUuid(userUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
 
 
-        if (profilePicture==null){
-
-            user.setUserName(userName);
-        }else {
+//        if (profilePicture==null){
+//
+//            user.setFirstName(getUser().getFirstName());
+//        }else {
 
             byte[] profilePictureBytes = profilePicture.getBytes();
 
-            if (profilePictureBytes.length > 1048576)
+            if (profilePictureBytes.length > 10485760)
                 throw new BadRequestException("Profile should be less than 1mb");
 
             user.setImageData(ImageUtils.compressImage(profilePictureBytes));
-            user.setUserName(userName);
-        }
+
+
         authRepository.save(user);
 
         return ResponseEntity.ok("profile changed successfully");
@@ -461,10 +507,42 @@ public class UserServiceImpl implements UserService {
         BeanUtils.copyProperties(user, response);
         response.setRoleName(user.getRole().getRoleName());
         response.setRoleUuid(user.getRole().getRoleUuid());
+        response.setProviderName(user.getProvider().getName());
+//        response.setProviderUuid(user.getProvider().getProviderUuid());
+        response.setGender(user.getGender());
+        response.setCreatedAt(user.getCreatedAt());
 //        response.setPharmacyUuid(user.getPharmacyUuid());
 
 
         return response;
+    }
+
+    @Override
+    public ResponseEntity<?> getUserStatus(String userUuid) {
+        UserEntity user = authRepository.findByUserUuid(userUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+        List<QuestionEntity> questions = questionRepository.findByUserId(user.getId());
+        long totalQuestions = questions.size();
+        long answeredQuestions = questions.stream()
+                .filter(q -> QuestionStatus.ANSWERED.equals(q.getQuestionStatus()))
+                .count();
+        Map<String, Object> status = new HashMap<>();
+        status.put("userUuid", userUuid);
+        status.put("totalQuestions", totalQuestions);
+        status.put("answeredQuestions", answeredQuestions);
+        status.put("pendingQuestions", totalQuestions - answeredQuestions);
+
+        return ResponseEntity.ok(status);
+    }
+
+    @Override
+    public ResponseEntity<?> updateUserStatus(String userUuid){
+        UserEntity user = authRepository.findByUserUuid(userUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+
+        user.setUserStatus(Status.ACTIVE);
+        authRepository.save(user);
+       return ResponseEntity.ok("The user is active now");
     }
 
 }

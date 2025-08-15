@@ -6,11 +6,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import starterProject.starter.Entity.User.UserEntity;
+import starterProject.starter.Entity.UserRole.Role;
+import starterProject.starter.Entity.provider.ProviderEntity;
+import starterProject.starter.Enums.User.UserType;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
+
     Boolean existsByEmail(String email);
     UserEntity findByEmail(String email);
     Optional<UserEntity> findByUserUuid(String userUuid);
@@ -29,8 +33,9 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Page<UserEntity> findAllByIsDeleted(boolean b, Pageable pageable);
 
     Page<UserEntity> findAllByIsDeletedAndFirstNameContainingOrFatherNameContainingOrMobilePhoneContaining(boolean b, String search, String search1, String search2, Pageable pageable);
-
-
+    List<UserEntity> findAllByUserTypeAndProvider(UserType userType, ProviderEntity provider);
+    //    UserEntity findByProviderId(Long id);
+List<UserEntity> findAllByProviderId(Long id);
 
     @Query("SELECT u FROM UserEntity u WHERE u.isDeleted = false AND u.role IS NOT NULL")
     Page<UserEntity> findAllActiveUsersWithRoles(Pageable pageable);
