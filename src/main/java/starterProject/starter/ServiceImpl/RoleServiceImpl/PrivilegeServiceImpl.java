@@ -46,10 +46,10 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         Privilege privilege = privilegeRepository.findByPrivilegeUuid(privilegeUuid)
                 .orElseThrow(() -> new BadRequestException("Privilege not found!"));
 
-       BeanUtils.copyProperties(privilegeRequest,privilege);
-       privilegeRepository.save(privilege);
+        BeanUtils.copyProperties(privilegeRequest,privilege);
+        privilegeRepository.save(privilege);
 
-       return ResponseEntity.ok(new MessageResponse("Privilege Updated successfully!"));
+        return ResponseEntity.ok(new MessageResponse("Privilege Updated successfully!"));
     }
 
     @Override

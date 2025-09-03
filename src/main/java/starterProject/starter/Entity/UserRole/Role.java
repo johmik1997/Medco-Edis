@@ -20,7 +20,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "roles",
         uniqueConstraints = { @UniqueConstraint(columnNames = "roleName"),
-        @UniqueConstraint(columnNames = "roleUuid") ,}
+                @UniqueConstraint(columnNames = "roleUuid") ,}
         ,indexes = @Index(name = "idx_role_name", columnList = "roleName"))
 public class Role extends DateAudit {
 

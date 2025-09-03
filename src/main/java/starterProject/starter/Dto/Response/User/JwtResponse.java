@@ -2,7 +2,7 @@ package starterProject.starter.Dto.Response.User;
 
 import lombok.Getter;
 import lombok.Setter;
-import starterProject.starter.Enums.Gender;
+import starterProject.starter.Enums.User.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
 
@@ -26,14 +26,14 @@ public class JwtResponse {
     private Status userStatus;
     private UserType userType;
     private String profilePicture;
-//    private String institutionUuid;
+    //    private String institutionUuid;
 //    private String stockLocationName;
     private List<String> privileges;
     private String providerName;
 
     public JwtResponse(String accessToken, String userUuid, String email, String roleUuid, String roleName, String title, String firstName, String fatherName,
                        String grandFatherName, Gender gender, String mobilePhone, Status userStatus, UserType userType,
-                       String profilePicture, List<String> privileges,String providerName) {
+                       String profilePicture, List<String> privileges, String providerName) {
         this.token = accessToken;
         this.userUuid = userUuid;
         this.email = email;

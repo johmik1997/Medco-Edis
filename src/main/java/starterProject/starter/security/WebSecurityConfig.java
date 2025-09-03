@@ -21,10 +21,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
 import starterProject.starter.ServiceImpl.UserServiceImpl.UserDetailsServiceImpl;
 
-import java.util.Arrays;
 import java.util.List;
 @Slf4j
 @Configuration
@@ -54,17 +52,20 @@ public class WebSecurityConfig {
                                 "/auth/**",
                                 "auth/users/signUp",
                                 "/api/notifications/notify",
-                                    "auth/users/status/{userUuid}",
-                                    "/provider/**",
+                                "auth/users/update/status/{userUuid}",
+                                "report/",
+                                "report/{userUuid}",
+                                "/provider/**",
                                 "/Drug/upload",
                                 "/answers/get/All",
+//                                "/academic/create/{userUuid}",
                                 "/api/notifications",
                                 "/auth/users/privilege/createPrivilege",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
 
-                               "/auth/users/privilege/**",
-                               "/auth/role")
+                                "/auth/users/privilege/**",
+                                "/auth/role")
                         .permitAll()
                         .anyRequest().authenticated());
         http.authenticationProvider(authenticationProvider());

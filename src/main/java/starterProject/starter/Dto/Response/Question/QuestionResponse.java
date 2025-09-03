@@ -5,9 +5,9 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import starterProject.starter.Dto.Response.Answer.AnswerResponse;
 import starterProject.starter.Entity.Answer.AnswerEntity;
-import starterProject.starter.Enums.Gender;
 import starterProject.starter.Enums.Question.PatientType;
 import starterProject.starter.Enums.Question.QuestionStatus;
+import starterProject.starter.Enums.User.Gender;
 
 @AllArgsConstructor
 @NoArgsConstructor

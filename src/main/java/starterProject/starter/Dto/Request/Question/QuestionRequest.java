@@ -4,9 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import starterProject.starter.Enums.Gender;
 import starterProject.starter.Enums.Question.PatientType;
 import starterProject.starter.Enums.Question.QuestionStatus;
+import starterProject.starter.Enums.User.Gender;
 
 @Data
 public class QuestionRequest {
@@ -16,14 +16,14 @@ public class QuestionRequest {
 
     private QuestionStatus questionStatus;
     private int patientAge;
+
     private PatientType patientType;
-    @NotNull(message = " gender can't be null")
     private Gender patientGender;
 
     private float weight;
-    @NotBlank
+//    @NotBlank
     private String diagnosis;
-    @NotBlank
+//    @NotBlank
     private String currentMedication;
 
     private String concurrentMedication;

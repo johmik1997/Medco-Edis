@@ -1,20 +1,17 @@
 package starterProject.starter.ServiceImpl.DrugServiceImpl;
 
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import starterProject.starter.Dto.Response.Drug.DrugResponse;
+import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
 import starterProject.starter.Entity.Drug.DrugEntity;
 import starterProject.starter.Repository.DrugRepository;
 import starterProject.starter.Service.User.DrugService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class DrugServiceImpl implements DrugService {
@@ -44,8 +41,6 @@ public class DrugServiceImpl implements DrugService {
         } else {
             DrugsPage = Page.empty(pageableRequest); // fallback or return empty if malformed input
         }
-
-
         assert DrugsPage != null;
         int totalPages = DrugsPage.getTotalPages();
         List<DrugEntity> drugs = DrugsPage.getContent();
@@ -65,10 +60,45 @@ public class DrugServiceImpl implements DrugService {
 
 
     @Override
-    public List<DrugResponse> getAllDrugs(){
-        List<DrugEntity> drugs = drugRepository.findAll();
-        return  drugs.stream().map(this::mapToResponse).collect(Collectors.toList());
+    public PaginatedResponse<DrugResponse> getAllDrugs(String search, Pageable pageable) {
+        return search != null ? getDrugsWithSearch(search, pageable) :
+                getAllDrugs(pageable);
     }
+
+    private PaginatedResponse<DrugResponse> getDrugsWithSearch(String search, Pageable pageable) {
+
+        Page<DrugEntity> drugsPage = drugRepository.findByDrugNameContainingIgnoreCaseAndCategoriesContainingIgnoreCase(search,search,pageable);
+
+        List<DrugResponse> drugResponseList = drugsPage.stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return new PaginatedResponse<>(
+                drugResponseList,
+                drugsPage.getTotalElements(),
+                drugsPage.getTotalPages(),
+                drugsPage.getNumber(),
+                drugsPage.getSize()
+        );
+    }
+
+    private PaginatedResponse<DrugResponse> getAllDrugs(Pageable pageable) {
+
+        Page<DrugEntity> drugsPage = drugRepository.findAll(pageable);
+        System.out.println("total Drugs"+drugsPage.getSize());
+        List<DrugResponse> drugResponseList = drugsPage.stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return PaginatedResponse.fromPage(new PageImpl<>(drugResponseList,drugsPage.getPageable(),drugResponseList.size()));
+
+    }
+
+//    @Override
+//    public PaginatedResponse<DrugResponse> getAllDrugs(){
+//        List<DrugEntity> drugs = drugRepository.findAll();
+//        return  drugs.stream().map(this::mapToResponse).collect(Collectors.toList());
+//    }
     private DrugResponse mapToResponse(DrugEntity entity) {
         DrugResponse response = new DrugResponse();
         response.setDrugName(entity.getDrugName());

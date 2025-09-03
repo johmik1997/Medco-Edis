@@ -6,13 +6,9 @@ import org.springframework.web.multipart.MultipartFile;
 import starterProject.starter.Dto.Request.Password.ChangePasswordRequest;
 import starterProject.starter.Dto.Request.Password.ForgotPassword;
 import starterProject.starter.Dto.Request.Password.ResetPasswordRequest;
-import starterProject.starter.Dto.Request.User.AuthRequest;
-import starterProject.starter.Dto.Request.User.EditProfileRequest;
-import starterProject.starter.Dto.Request.User.SignUpRequest;
-import starterProject.starter.Dto.Request.User.UserRequest;
+import starterProject.starter.Dto.Request.User.*;
 import starterProject.starter.Dto.Response.MessageResponse;
 import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
-import starterProject.starter.Dto.Response.ProfilePcrure.ProfileResponse;
 import starterProject.starter.Dto.Response.User.UserResponse;
 
 import java.io.IOException;
@@ -22,7 +18,7 @@ public interface UserService {
     ResponseEntity<?> AuthenticateUser(AuthRequest authRequest);
 
     ResponseEntity<?> Save(SignUpRequest signUpRequest);
-    ResponseEntity<?> createUser(SignUpRequest signUpRequest);
+    ResponseEntity<?> createUser(CreateUserRequest createUserRequest);
     ResponseEntity<MessageResponse> updateUser(String userUuid, UserRequest userRequest);
     ResponseEntity<?>forgotPassword(ForgotPassword forgotPassword);
     ResponseEntity<?> updateUserStatus(String userUuid);
@@ -48,8 +44,9 @@ public interface UserService {
 
     ResponseEntity<?> editProfile(String userUuid, MultipartFile profilePicture) throws IOException;
 
-    ProfileResponse getProfile(String userUuid);
+    UserResponse getProfile(String userUuid);
 
     ResponseEntity<?> getPatients(Pageable pageable);
     ResponseEntity<?> getUserStatus(String userUuid);
+    PaginatedResponse<UserResponse> getInactiveUsers(String search, Pageable pageable);
 }

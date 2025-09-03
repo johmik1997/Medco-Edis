@@ -2,9 +2,7 @@ package starterProject.starter.Entity.Drug;
 
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Size;
 import lombok.*;
-import starterProject.starter.Config.Auditing.Audits.DateAudit;
 
 @Entity
 @Table(name = "drugs")

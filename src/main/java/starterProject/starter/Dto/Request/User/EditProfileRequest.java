@@ -24,4 +24,6 @@ public class EditProfileRequest {
 
     @Size(min = 2, max = 25)
     private String firstName;
+
+    private String title;
 }

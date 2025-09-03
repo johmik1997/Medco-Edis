@@ -1,6 +1,5 @@
 package starterProject.starter.ServiceImpl.AnswerImpl;
 
-import lombok.SneakyThrows;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -14,11 +13,11 @@ import starterProject.starter.Entity.User.UserEntity;
 import starterProject.starter.Entity.provider.ProviderEntity;
 import starterProject.starter.Enums.Question.QuestionStatus;
 import starterProject.starter.Enums.User.UserType;
+import starterProject.starter.Repository.UserRepository;
 import starterProject.starter.Service.User.NotificationService;
 import starterProject.starter.exception.ResourceNotFoundException;
 import starterProject.starter.Repository.AnswerRepository;
 import starterProject.starter.Repository.QuestionRepository;
-import starterProject.starter.Repository.UserRepository;
 import starterProject.starter.Service.User.AnswerService;
 
 import java.io.IOException;

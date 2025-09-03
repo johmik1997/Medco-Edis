@@ -22,7 +22,7 @@ public class RoleController {
     }
 
     @PostMapping
-   // @PreAuthorize("hasRole('ROEL_create-role')")
+    // @PreAuthorize("hasRole('ROEL_create-role')")
     public RoleResponse createRole(@Valid @RequestBody RoleRequest roleRequest) {
         return roleService.createRole(roleRequest);
     }
@@ -47,7 +47,7 @@ public class RoleController {
             @RequestParam(value = "limit", defaultValue = "25") int limit,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDirection
-                                   ){
+    ){
         Pageable pageable = PaginationUtils.paginateResource(page,limit,sortBy,sortDirection);
         return roleService.findAllRoles(search,pageable);
     }

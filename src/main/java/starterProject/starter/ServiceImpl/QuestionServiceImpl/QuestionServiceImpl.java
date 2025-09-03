@@ -1,11 +1,12 @@
 package starterProject.starter.ServiceImpl.QuestionServiceImpl;
 
-import jakarta.transaction.Transactional;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import starterProject.starter.Dto.Request.Question.AcademicQuestionRequest;
 import starterProject.starter.Dto.Request.Question.QuestionRequest;
 import starterProject.starter.Dto.Response.Answer.AnswerResponse;
+import starterProject.starter.Dto.Response.Question.AcademicQuestionResponse;
 import starterProject.starter.Dto.Response.Question.QuestionResponse;
 import starterProject.starter.Entity.Answer.AnswerEntity;
 import starterProject.starter.Entity.Notification.NotificationEntity;
@@ -24,11 +25,8 @@ import starterProject.starter.exception.ResourceNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -288,6 +286,61 @@ public QuestionResponse getQuestionDetail(String questionUuid){
         QuestionEntity updatedQuestion = questionRepository.save(question);
         // 4. Return mapped response
         return mapToResponse(updatedQuestion);
+    }
+
+    @Override
+    public AcademicQuestionResponse createAcademicQuestion(String userUuid, AcademicQuestionRequest academicQuestionRequest) {
+        // Find the user (doctor)
+        UserEntity user = userRepository.findByUserUuid(userUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("User not Found!"));
+
+        // Create question
+        QuestionEntity question = new QuestionEntity();
+        question.setQuestionStatus(academicQuestionRequest.getQuestionStatus());
+        question.setDescription(academicQuestionRequest.getDescription());
+        question.setResponseUrgency(academicQuestionRequest.getResponseUrgency());
+        question.setUser(user);
+
+        // Get the hospital the doctor works at
+        ProviderEntity doctorHospital = user.getProvider();
+
+        // Get pharmacists in that hospital
+        List<UserEntity> pharmacists = userRepository.findAllByUserTypeAndProvider(UserType.Pharmacist, doctorHospital);
+
+        // Save the question
+        QuestionEntity savedQuestion = questionRepository.save(question);
+
+        // Notify pharmacists
+        for (UserEntity pharmacist : pharmacists) {
+            notificationService.createNotification(
+                    pharmacist.getUserUuid(),
+                    "New academic question posted by Dr. " + user.getFirstName(),
+                    savedQuestion.getQuestionUuid()
+            );
+
+        }
+
+        // Map to AcademicQuestionResponse and return
+        return mapToAcademicResponse(savedQuestion, user);
+    }
+    private AcademicQuestionResponse mapToAcademicResponse(QuestionEntity question, UserEntity user) {
+        AcademicQuestionResponse response = new AcademicQuestionResponse();
+        response.setCreatedAt(question.getCreatedAt().toString());
+        response.setUpdatedAt(question.getUpdatedAt().toString());
+        response.setFirstName(user.getFirstName());
+        response.setDescription(question.getDescription());
+        response.setQuestionStatus(question.getQuestionStatus());
+        response.setResponseUrgency(question.getResponseUrgency());
+
+        // If question already has an answer, map it too
+        if (question.getAnswer() != null) {
+            AnswerResponse answerResponse = new AnswerResponse();
+            answerResponse.setAnswerDescription(question.getAnswer().getAnswerDescription());
+            answerResponse.setAnswerGiverFirstName(question.getAnswer().getUser().getFirstName());
+            response.setAnswer(answerResponse);
+        }
+
+        return response;
     }
 
 }

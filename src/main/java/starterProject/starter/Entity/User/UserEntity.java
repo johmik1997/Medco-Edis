@@ -12,7 +12,7 @@ import lombok.Setter;
 import starterProject.starter.Config.Auditing.Audits.UserDateAudit;
 import starterProject.starter.Entity.UserRole.Role;
 import starterProject.starter.Entity.provider.ProviderEntity;
-import starterProject.starter.Enums.Gender;
+import starterProject.starter.Enums.User.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
 
@@ -67,10 +67,6 @@ public class UserEntity extends UserDateAudit {
 
     @Enumerated(EnumType.STRING)
     private UserType userType;
-
-//    private String providerUuid;
-//    private String PharmacyUuid;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id", referencedColumnName = "id")
     private ProviderEntity provider;

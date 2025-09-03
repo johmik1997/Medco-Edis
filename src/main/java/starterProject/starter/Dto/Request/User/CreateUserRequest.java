@@ -1,4 +1,4 @@
-package starterProject.starter.Dto.Response.Request.User;
+package starterProject.starter.Dto.Request.User;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -6,13 +6,17 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
-import starterProject.starter.Enums.Gender;
+import starterProject.starter.Enums.User.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
 
 @Getter
-    @Setter
-    public class SignUpRequest {
+@Setter
+
+public class CreateUserRequest {
+
+
+
         @NotBlank
         @Size(min = 5, max = 50)
         @Email
@@ -20,7 +24,6 @@ import starterProject.starter.Enums.User.UserType;
 
         @Size(min = 5, max = 120)
         private String password;
-
         @NotBlank
         @Size(min = 2, max = 25)
         private String title;
@@ -35,7 +38,7 @@ import starterProject.starter.Enums.User.UserType;
         @Size(min = 2, max = 25)
         private String fatherName;
 
-//        private String grandFatherName;
+        private String grandFatherName;
 
         @NotNull(message = " gender can't be null")
         private Gender gender;
@@ -53,7 +56,6 @@ import starterProject.starter.Enums.User.UserType;
         @NotNull
         private String roleUuid;
 
-//        private String branchUuid;
 
     }
 

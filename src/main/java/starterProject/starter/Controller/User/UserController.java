@@ -15,13 +15,9 @@ import org.springframework.web.multipart.MultipartFile;
 import starterProject.starter.Dto.Request.Password.ChangePasswordRequest;
 import starterProject.starter.Dto.Request.Password.ForgotPassword;
 import starterProject.starter.Dto.Request.Password.ResetPasswordRequest;
-import starterProject.starter.Dto.Request.User.AuthRequest;
-import starterProject.starter.Dto.Request.User.EditProfileRequest;
-import starterProject.starter.Dto.Request.User.SignUpRequest;
-import starterProject.starter.Dto.Request.User.UserRequest;
+import starterProject.starter.Dto.Request.User.*;
 import starterProject.starter.Dto.Response.MessageResponse;
 import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
-import starterProject.starter.Dto.Response.ProfilePcrure.ProfileResponse;
 import starterProject.starter.Dto.Response.User.UserResponse;
 import starterProject.starter.Service.User.UserService;
 
@@ -39,7 +35,6 @@ public class UserController {
         this.userService = userService;
         this.authenticationManager=authenticationManager;
     }
-
     @PostMapping("/signUp")
     public ResponseEntity<?> saveUser(@Valid @RequestBody SignUpRequest signUpRequest){
         return userService.Save(signUpRequest);
@@ -52,16 +47,16 @@ public class UserController {
     }
     @PostMapping("/create/user")
     @PreAuthorize("hasRole('ROLE_create_user')")
-    public ResponseEntity<?> createUSer(@Valid @RequestBody SignUpRequest signUpRequest){
-        return userService.createUser(signUpRequest);
+    public ResponseEntity<?> createUSer(@Valid @RequestBody CreateUserRequest createUserRequest){
+        return userService.createUser(createUserRequest);
     }
     @PutMapping(path = "/update/{userUuid}")
-    @PreAuthorize("hasRole('ROLE_update_user')")
+    @PreAuthorize("hasRole('ROLE_edit_profile)")
     public ResponseEntity<MessageResponse> updateUser(@PathVariable String userUuid, @RequestBody UserRequest userRequest) {
         return userService.updateUser(userUuid, userRequest);
     }
     @PutMapping(path = "/update/status/{userUuid}")
-    @PreAuthorize("hasRole('ROLE_update_status")
+//    @PreAuthorize("hasRole('ROLE_update_status")
     public ResponseEntity<?>updateStatus(@PathVariable String userUuid){
         return userService.updateUserStatus(userUuid);
     }
@@ -78,6 +73,7 @@ public class UserController {
     public ResponseEntity<?> deleteUser(@PathVariable String userUuid) {
         return userService.deleteUser(userUuid);
 
+
     }
 
     @GetMapping("/payerUsers")
@@ -90,7 +86,7 @@ public class UserController {
     @GetMapping("/getPatients")
     @PreAuthorize("hasRole('Read-Payer-Users')")
     public ResponseEntity<?> getPatients(@RequestParam(value="page", defaultValue = "1") int page,
-                                            @RequestParam(value="limit", defaultValue = "25") int limit) {
+                                         @RequestParam(value="limit", defaultValue = "25") int limit) {
         Pageable pageable = PaginationUtils.paginateResource(page,limit,"id","desc");
         return userService.getPatients(pageable);
     }
@@ -103,7 +99,7 @@ public class UserController {
             @RequestParam(value="limit", defaultValue = "25") int limit,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDirection
-            ) {
+    ) {
         Pageable pageable = PaginationUtils.paginateResource(page,limit,sortBy,sortDirection);
         return userService.getUsers(search,pageable);
     }
@@ -153,17 +149,15 @@ public class UserController {
     @PutMapping(value = "/editProfile/{userUuid}",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?>editProfile(@PathVariable String userUuid,
                                         @RequestPart(required = false) MultipartFile profilePicture
-                                       ) throws IOException {
+    ) throws IOException {
         log.info("in the controller");
         return userService.editProfile(userUuid,profilePicture);
     }
 
     @GetMapping("/getProfile/{userUuid}")
-    @PreAuthorize("hasRole('ROLE_read_user')")
-    public ProfileResponse getProfile(@PathVariable String userUuid)
-    {
-
-        return userService.getProfile(userUuid);
+//    @PreAuthorize("hasRole('ROLE_read_user')")
+    public UserResponse getProfile(@PathVariable String userUuid)
+    {return userService.getProfile(userUuid);
     }
 
     private boolean isImageFile(MultipartFile file) {
@@ -178,6 +172,20 @@ public class UserController {
     public ResponseEntity<?> getUserStatus(@PathVariable String userUuid){
         return userService.getUserStatus(userUuid);
     }
+
+    @GetMapping("/get/inactive/users")
+    @PreAuthorize("hasRole('ROLE_create_drugs')")
+    public PaginatedResponse<UserResponse> getInactiveUsers(@RequestParam(value = "search", required = false) String search,
+                                                            @RequestParam(value="page", defaultValue = "1") int page,
+                                                            @RequestParam(value="limit", defaultValue = "25") int limit,
+                                                            @RequestParam(defaultValue = "id") String sortBy,
+                                                            @RequestParam(defaultValue = "desc") String sortDirection){
+
+        Pageable pageable = PaginationUtils.paginateResource(page,limit,sortBy,sortDirection);
+        return userService.getInactiveUsers(search,pageable);
+
+    }
+
 }
 
 

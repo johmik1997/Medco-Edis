@@ -3,7 +3,6 @@ package starterProject.starter.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import starterProject.starter.Entity.UserRole.Role;
 import starterProject.starter.Entity.provider.ProviderEntity;
 
 import java.util.Optional;

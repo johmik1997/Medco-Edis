@@ -24,13 +24,9 @@ import org.thymeleaf.context.Context;
 import starterProject.starter.Dto.Request.Password.ChangePasswordRequest;
 import starterProject.starter.Dto.Request.Password.ForgotPassword;
 import starterProject.starter.Dto.Request.Password.ResetPasswordRequest;
-import starterProject.starter.Dto.Request.User.AuthRequest;
-import starterProject.starter.Dto.Request.User.EditProfileRequest;
-import starterProject.starter.Dto.Request.User.SignUpRequest;
-import starterProject.starter.Dto.Request.User.UserRequest;
+import starterProject.starter.Dto.Request.User.*;
 import starterProject.starter.Dto.Response.MessageResponse;
 import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
-import starterProject.starter.Dto.Response.ProfilePcrure.ProfileResponse;
 import starterProject.starter.Dto.Response.User.JwtResponse;
 import starterProject.starter.Dto.Response.User.UserResponse;
 import starterProject.starter.Entity.Question.QuestionEntity;
@@ -90,15 +86,32 @@ public class UserServiceImpl implements UserService {
         this.jwtUtils = jwtUtils;
     }
     @Override
-    public ResponseEntity<?>forgotPassword(ForgotPassword forgotPassword){
+    public ResponseEntity<?> forgotPassword(ForgotPassword forgotPassword) {
+        try {
+            Optional<UserEntity> userByEmail = Optional.ofNullable(
+                    authRepository.findByEmail(forgotPassword.getEmail())
+            );
 
-        if(!authRepository.existsByEmail(forgotPassword.getEmail())){
-            throw  new EmailAlreadyExists( "the user email is not found");
+            UserEntity user = userByEmail.orElseThrow(() -> new RuntimeException("User not found."));
+
+            String token = generateSixDigitNumber();
+
+            // Save token to user
+            user.setPasswordResetCode(token);
+            authRepository.save(user);
+
+            // Send email
+            sendEmailToUser(forgotPassword.getEmail(), token);
+
+        } catch (MessagingException e) {
+            throw new BadRequestException("Email could not be sent. Please check your Email!");
+        } catch (jakarta.mail.MessagingException | UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
         }
-        else {
-            return ResponseEntity.ok("Email found");
-        }
+
+        return ResponseEntity.ok(new MessageResponse("Password Reset Code Sent Successfully!"));
     }
+
     @Override
     public ResponseEntity<?> AuthenticateUser(AuthRequest authRequest) {
 
@@ -118,33 +131,35 @@ public class UserServiceImpl implements UserService {
         if (user.getUserStatus() != Status.ACTIVE)
             throw new BadRequestException("your account is " + user.getUserStatus());
         return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getUserUuid(), userDetails.getEmail(), userDetails.getRoleUuid(), userDetails.getRoleName(),
-                    userDetails.getTitle(), userDetails.getFirstName(), userDetails.getFatherName(),
-                    userDetails.getGrandFatherName(), userDetails.getGender(), userDetails.getMobilePhone(),
-                    userDetails.getUserStatus(), userDetails.getUserType(),userDetails.getProfilePicture(),
-                    roles,user.getProvider().getName()));
+                userDetails.getTitle(), userDetails.getFirstName(), userDetails.getFatherName(),
+                userDetails.getGrandFatherName(), userDetails.getGender(), userDetails.getMobilePhone(),
+                userDetails.getUserStatus(), userDetails.getUserType(),userDetails.getProfilePicture(),
+                roles,user.getProvider().getName()));
     }
 
     @Override
-    public ResponseEntity<?> createUser(SignUpRequest signUpRequest){
+    public ResponseEntity<?> createUser(CreateUserRequest createUserRequest){
 
-        if (authRepository.existsByEmail(signUpRequest.getEmail())) {
+        if (authRepository.existsByEmail(createUserRequest.getEmail())) {
             throw new EmailAlreadyExists("Email is Already in use");
         }
-        if (authRepository.existsByMobilePhone(signUpRequest.getMobilePhone())) {
+        if (authRepository.existsByMobilePhone(createUserRequest.getMobilePhone())) {
             throw new InvalidPhoneException("Phone is Already In use");
         }
 
-        Role role = roleRepository.findByRoleUuid(signUpRequest.getRoleUuid())
+        Role role = roleRepository.findByRoleUuid(createUserRequest.getRoleUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Role not Found!"));
 
         ProviderEntity provider= providerRepository.findByProviderUuid(
-                signUpRequest.getProviderUuid()).orElseThrow(()->new ResourceNotFoundException("Provider not Found"));
+                createUserRequest.getProviderUuid()).orElseThrow(()->new ResourceNotFoundException("Provider not Found"));
 
         UserEntity user = new UserEntity();
-        BeanUtils.copyProperties(signUpRequest, user);
+
+        BeanUtils.copyProperties(createUserRequest, user);
+        user.setUserStatus(Status.ACTIVE);
         user.setRole(role);
         user.setProvider(provider);
-        user.setPassword(encoder.encode(signUpRequest.getPassword()));
+        user.setPassword(encoder.encode(createUserRequest.getPassword()));
 
         UserEntity savedUser = authRepository.save(user);
         return ResponseEntity.ok("user created Successfully");
@@ -167,6 +182,7 @@ public class UserServiceImpl implements UserService {
                 signUpRequest.getProviderUuid()).orElseThrow(()->new ResourceNotFoundException("Provider not Found"));
 
         UserEntity user = new UserEntity();
+        user.setUserStatus(Status.PENDING);
         BeanUtils.copyProperties(signUpRequest, user);
         user.setRole(role);
         user.setProvider(provider);
@@ -186,7 +202,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not Found!"));
 
         var role = roleRepository.findByRoleUuid(userRequest.getRoleUuid())
-                        .orElse(null);
+                .orElse(null);
 
         BeanUtils.copyProperties(userRequest, user);
         user.setRole(role);
@@ -248,7 +264,7 @@ public class UserServiceImpl implements UserService {
         context.setVariable("resetCode", token);
         context.setVariable("header","Password Reset Request");
 
-       UserEntity forEmail = authRepository.findByEmail(email);
+        UserEntity forEmail = authRepository.findByEmail(email);
         if(forEmail==null) throw new BadRequestException("No User Found With The Provided Email");
 
         context.setVariable("userName",forEmail.getFirstName());
@@ -274,7 +290,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public PaginatedResponse<UserResponse> getUsers(String search, Pageable pageable) {
         return search != null ? getUsersWithSearch(search, pageable) :
-        getAllUsers(pageable);
+                getAllUsers(pageable);
     }
 
     private PaginatedResponse<UserResponse> getUsersWithSearch(String search, Pageable pageable) {
@@ -325,7 +341,7 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("Passwords do not match.");
         userEntity.setPassword(encoder.encode(resetPasswordDetail.getNewPassword()));
         authRepository.save(userEntity);
-          String  returnValue = "Password changed successfully";
+        String  returnValue = "Password changed successfully";
 
         return ResponseEntity.ok(new MessageResponse(returnValue));
     }
@@ -435,12 +451,12 @@ public class UserServiceImpl implements UserService {
 //            user.setFirstName(getUser().getFirstName());
 //        }else {
 
-            byte[] profilePictureBytes = profilePicture.getBytes();
+        byte[] profilePictureBytes = profilePicture.getBytes();
 
-            if (profilePictureBytes.length > 10485760)
-                throw new BadRequestException("Profile should be less than 1mb");
+        if (profilePictureBytes.length > 10485760)
+            throw new BadRequestException("Profile should be less than 1mb");
 
-            user.setImageData(ImageUtils.compressImage(profilePictureBytes));
+        user.setImageData(ImageUtils.compressImage(profilePictureBytes));
 
 
         authRepository.save(user);
@@ -450,33 +466,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ProfileResponse getProfile(String userUuid) {
+    public UserResponse getProfile(String userUuid) {
         UserEntity profile = authRepository.findByUserUuid(userUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
 
-        if (profile == null) {
-            return null;
-        }
-
-        ProfileResponse response = new ProfileResponse();
+        UserResponse response = new UserResponse();
         if (profile.getUserName()==null||profile.getUserName().isEmpty())
-         response.setUserName(profile.getFirstName());
-        else response.setUserName(profile.getUserName());
-
-        byte[] decompressedData;
-
-        if (profile.getImageData()==null) {
-            decompressedData = null;
-
-        }
-        else {
-            decompressedData = ImageUtils.decompressImage(profile.getImageData());
-
-        }
-        response.setImageData(decompressedData);
-
-
-
+            response.setUsername(profile.getFirstName());
+        else response.setUsername(profile.getUserName());
+        BeanUtils.copyProperties(profile, response);
         return response;
     }
 
@@ -490,7 +488,7 @@ public class UserServiceImpl implements UserService {
                 .atStartOfDay()                  // Get the start of the day (midnight)
                 .atZone(ZoneId.systemDefault())  // Convert to the system's default time zone
                 .toInstant();
-       List<UserEntity> p= patients.stream().filter(userEntity -> userEntity.getCreatedAt()!=null&&userEntity.getCreatedAt().isBefore(oneMonthAgoInstant)).toList();
+        List<UserEntity> p= patients.stream().filter(userEntity -> userEntity.getCreatedAt()!=null&&userEntity.getCreatedAt().isBefore(oneMonthAgoInstant)).toList();
         int totalPatients=patients.size();
         int returningPatients= p.size();
         int newPatients;
@@ -542,7 +540,49 @@ public class UserServiceImpl implements UserService {
 
         user.setUserStatus(Status.ACTIVE);
         authRepository.save(user);
-       return ResponseEntity.ok("The user is active now");
+        return ResponseEntity.ok("The user is active now");
     }
+
+    public PaginatedResponse<UserResponse> getInactiveUsers(String search, Pageable pageable) {
+        if (search != null && !search.isBlank()) {
+            return getInactiveUsersWithSearch(search,pageable);
+        }
+        return getPendingUsers(pageable);
+    }
+
+    private PaginatedResponse<UserResponse> getPendingUsers(Pageable pageable) {
+        Page<UserEntity> usersPage = authRepository.findAllByIsDeletedFalseAndUserStatus(Status.PENDING, pageable);
+
+        List<UserResponse> userList = usersPage.stream()
+                .filter(user -> user.getRole() != null) // exclude those without role
+                .map(this::mapToUserResponse)
+                .toList();
+
+        return new PaginatedResponse<>(
+                userList,
+                usersPage.getTotalElements(),
+                usersPage.getTotalPages(),
+                usersPage.getNumber(),
+                usersPage.getSize()
+        );
+    }
+
+    private PaginatedResponse<UserResponse> getInactiveUsersWithSearch(String search, Pageable pageable) {
+        Page<UserEntity> usersPage = authRepository.searchUsersByStatus(Status.PENDING, search, pageable);
+
+        List<UserResponse> userList = usersPage.stream()
+                .filter(user -> user.getRole() != null)
+                .map(this::mapToUserResponse)
+                .toList();
+
+        return new PaginatedResponse<>(
+                userList,
+                usersPage.getTotalElements(),
+                usersPage.getTotalPages(),
+                usersPage.getNumber(),
+                usersPage.getSize()
+        );
+    }
+
 
 }

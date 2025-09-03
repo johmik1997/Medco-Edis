@@ -2,7 +2,7 @@ package starterProject.starter.Dto.Response.User;
 
 import lombok.Getter;
 import lombok.Setter;
-import starterProject.starter.Enums.Gender;
+import starterProject.starter.Enums.User.Gender;
 import starterProject.starter.Enums.User.Status;
 import starterProject.starter.Enums.User.UserType;
 
@@ -17,17 +17,18 @@ public class UserResponse{
     private String title;
     private String firstName;
     private String fatherName;
-//    private String grandFatherName;
+    //    private String grandFatherName;
     private Gender Gender;
     private Instant createdAt;
+    private String username;
 
     private String mobilePhone;
     private Status userStatus;
     private UserType userType;
-//    private String providerUuid;
+    //    private String providerUuid;
     private String profilePicture;
 
-//    private boolean emailVerificationStatus;
+    //    private boolean emailVerificationStatus;
 //    private boolean phoneVerificationStatus;
     private boolean isDeleted;
     private String roleUuid;

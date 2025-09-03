@@ -9,12 +9,10 @@ import lombok.Setter;
 import starterProject.starter.Config.Auditing.Audits.UserDateAudit;
 import starterProject.starter.Entity.Answer.AnswerEntity;
 import starterProject.starter.Entity.User.UserEntity;
-import starterProject.starter.Entity.provider.ProviderEntity;
-import starterProject.starter.Enums.Gender;
 import starterProject.starter.Enums.Question.PatientType;
 import starterProject.starter.Enums.Question.QuestionStatus;
+import starterProject.starter.Enums.User.Gender;
 
-import java.util.List;
 import java.util.UUID;
 
 @Entity

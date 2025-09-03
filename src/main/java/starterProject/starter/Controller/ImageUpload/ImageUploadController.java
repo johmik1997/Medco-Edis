@@ -39,12 +39,14 @@ return ResponseEntity.ok("file uploaded successfully");
 
 
     @PutMapping(value = "/update/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAuthority('ROLE_update_profile')")
+    @PreAuthorize("hasAuthority('ROLE_edit_profile')")
     public ResponseEntity<?> createAnswer(
             @RequestPart("email") String email,
             @RequestPart(value = "profilePicture", required = false) MultipartFile profilePicture,
             @RequestPart("firstName") String firstName,
             @RequestPart("lastName") String lastName,
+            @RequestPart("phoneNumber") String phoneNumber,
+            @RequestPart("title") String title,
             @RequestParam ("userUuid") String userUuid) {
 
         EditProfileRequest userRequest = new EditProfileRequest();
@@ -52,11 +54,9 @@ return ResponseEntity.ok("file uploaded successfully");
         userRequest.setFirstName(firstName);
         userRequest.setFatherName(lastName);
         userRequest.setProfilePicture(profilePicture);
-
-
+        userRequest.setMobilePhone(phoneNumber);
+        userRequest.setTitle(title);
         return updateProfileService.updateProfile(userRequest,userUuid);
     }
-
-
 
 }

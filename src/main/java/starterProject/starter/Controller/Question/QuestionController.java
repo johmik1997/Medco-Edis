@@ -55,12 +55,12 @@ public class QuestionController {
         return questionService.getQuestionDetail(questionUuid);
     }
     @DeleteMapping("/delete/{questionUuid}")
-    @PreAuthorize("hasRole('ROLE_delete_questions')")
+    @PreAuthorize("hasRole('ROLE_delete_question')")
     public ResponseEntity<?> deleteQuestion(@PathVariable String questionUuid){
         return questionService.deleteQuestion(questionUuid);
     }
     @PutMapping("/update/{questionUuid}")
-    @PreAuthorize("hasRole('ROLE_update_questions')")
+    @PreAuthorize("hasRole('ROLE_update_question')")
     public QuestionResponse updateQuestion(@PathVariable String questionUuid ,
     @RequestBody QuestionRequest questionRequest){
         return questionService.updateQuestion(questionUuid,questionRequest);

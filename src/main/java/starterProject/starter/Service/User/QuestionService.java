@@ -2,7 +2,9 @@ package starterProject.starter.Service.User;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import starterProject.starter.Dto.Request.Question.AcademicQuestionRequest;
 import starterProject.starter.Dto.Request.Question.QuestionRequest;
+import starterProject.starter.Dto.Response.Question.AcademicQuestionResponse;
 import starterProject.starter.Dto.Response.Question.QuestionResponse;
 
 import java.util.List;
@@ -18,4 +20,5 @@ public interface QuestionService {
     QuestionResponse getQuestionDetail(String  questionUuid);
     ResponseEntity<?> deleteQuestion(String questionUuid);
     QuestionResponse updateQuestion(String questionUuid,QuestionRequest questionRequest);
+    AcademicQuestionResponse createAcademicQuestion(String userUuid, AcademicQuestionRequest academicQuestionRequest);
 }

@@ -8,8 +8,6 @@ import org.springframework.stereotype.Service;
 import starterProject.starter.Dto.Request.Provider.CreateProviderRequest;
 import starterProject.starter.Dto.Response.PaginatedResponse.PaginatedResponse;
 import starterProject.starter.Dto.Response.Provider.ProviderResponse;
-import starterProject.starter.Dto.Response.User.UserResponse;
-import starterProject.starter.Entity.User.UserEntity;
 import starterProject.starter.Entity.provider.ProviderEntity;
 import starterProject.starter.Repository.ProviderRepository;
 import starterProject.starter.Service.User.ProviderService;
@@ -18,7 +16,6 @@ import starterProject.starter.exception.InvalidPhoneException;
 import starterProject.starter.exception.ResourceNotFoundException;
 
 import javax.naming.NameAlreadyBoundException;
-import java.beans.beancontext.BeanContext;
 import java.util.List;
 import java.util.UUID;
 
