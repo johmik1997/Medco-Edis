@@ -9,6 +9,7 @@ import java.util.Optional;
 
 public interface ProviderRepository extends JpaRepository<ProviderEntity, Long> {
     Boolean existsByEmail(String email);
+    Optional<ProviderEntity> findByEmail(String email);
     Boolean existsByName(String name);
     boolean existsByPhoneNumber(String phoneNumber);
     Optional<ProviderEntity> findByProviderUuid(String providerUuid);

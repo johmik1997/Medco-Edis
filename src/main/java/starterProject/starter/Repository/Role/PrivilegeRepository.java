@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface PrivilegeRepository extends JpaRepository<Privilege, Long> {
-    Privilege findByPrivilegeName(String privilegeName);
+    Optional<Privilege> findByPrivilegeName(String privilegeName);
 
     boolean existsByPrivilegeName(String privilegeName);
 
